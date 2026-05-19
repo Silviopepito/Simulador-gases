@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador Ley de Charles</title><style>
+:root{
+  --bg:#f7fbff; --card:#ffffff; --ink:#17324d; --muted:#5d7084;
+  --accent:#2c7be5; --soft:#e8f2ff; --ok:#1f9d55; --warn:#e67e22;
+  --shadow:0 10px 30px rgba(30,60,90,.12); --radius:22px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:linear-gradient(180deg,#f7fbff,#eef6ff);color:var(--ink)}
+main{max-width:1100px;margin:0 auto;padding:24px 18px 42px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:24px}
+h1{margin:.2rem 0;font-size:clamp(1.9rem,4vw,3.2rem);text-align:center}
+.sub{color:var(--muted);font-size:1.08rem;max-width:900px;margin:0 auto 22px;text-align:center}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+@media(max-width:850px){.grid{grid-template-columns:1fr}}
+.formula{background:var(--soft);border-radius:18px;padding:16px;margin:12px 0;font-size:1.28rem;font-weight:900;text-align:center}
+.idea{font-size:1.05rem;line-height:1.45;color:#243b53;background:#fbfdff;border:1px solid #dcecff;border-radius:18px;padding:14px}
+.controls{display:grid;gap:14px;margin-top:14px}
+label{font-weight:850}
+.row{display:grid;grid-template-columns:160px 1fr 115px;gap:12px;align-items:center}
+@media(max-width:650px){.row{grid-template-columns:1fr}.row output{text-align:left}}
+input[type=range]{width:100%}
+output{font-variant-numeric:tabular-nums;font-weight:900;text-align:right;color:var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:650px){.cards{grid-template-columns:1fr}}
+.mini{background:#fbfdff;border:1px solid #dcecff;border-radius:18px;padding:14px;text-align:center}
+.mini b{display:block;font-size:.85rem;color:var(--muted);margin-bottom:4px}.mini span{font-size:1.25rem;font-weight:950}
+canvas{width:100%;height:320px;background:#fbfdff;border:1px solid #dcecff;border-radius:18px}
+.simbox{display:grid;grid-template-columns:1fr;gap:14px;margin-top:0}
+.pistonWrap{height:320px;display:flex;align-items:center;justify-content:center;background:#fbfdff;border:1px solid #dcecff;border-radius:18px;position:relative;overflow:hidden}
+.cylinder{width:150px;height:245px;border:5px solid #8bbce8;border-top:0;border-radius:0 0 24px 24px;position:relative;background:linear-gradient(180deg,#ffffff,#e9f6ff)}
+.piston{position:absolute;left:-12px;right:-12px;height:22px;background:#f39c12;border-radius:14px;box-shadow:0 4px 8px rgba(0,0,0,.18);transition:bottom .2s}
+.gas{position:absolute;left:8px;right:8px;bottom:8px;border-radius:0 0 18px 18px;background:rgba(44,123,229,.14);transition:height .2s}
+.particle{position:absolute;width:9px;height:9px;border-radius:50%;background:#2c7be5;opacity:.75;animation:float 1.2s infinite alternate ease-in-out}
+.heat{position:absolute;bottom:22px;font-size:2rem;opacity:.15;transition:opacity .2s, transform .2s}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-16px)}}
+.note{margin-top:14px;color:var(--muted);font-size:.95rem}
+.calc{background:#fff8e8;border:1px solid #ffe0a3;border-radius:18px;padding:14px;margin-top:14px}
+.calc b{color:#8a4b00}
+.question{background:#eefaf2;border:1px solid #bce8cc;border-radius:18px;padding:14px;margin-top:14px}
+.question b{color:#146c36}
+</style></head>
+<body><main>
+<h1>Simulador: Ley de Charles</h1>
+<p class="sub">Temperatura y volumen se relacionan de forma directa cuando la presión permanece constante.</p>
+<section class="card"><div class="grid"><div>
+<div class="idea"><b>Variable constante:</b> presión. <br><b>Relación:</b> si aumenta la temperatura absoluta, aumenta el volumen. Si disminuye la temperatura, disminuye el volumen.</div>
+<div class="formula">Vᵢ / Tᵢ = V𝒻 / T𝒻 <br><small>T siempre en Kelvin: K = °C + 273</small></div>
+<div class="controls">
+  <div class="row"><label>Temperatura inicial Tᵢ</label><input id="ti" type="range" min="250" max="450" step="1" value="285"><output id="ti_o"></output></div>
+  <div class="row"><label>Volumen inicial Vᵢ</label><input id="vi" type="range" min="0.5" max="8" step="0.1" value="1.5"><output id="vi_o"></output></div>
+  <div class="row"><label>Temperatura final T𝒻</label><input id="tf" type="range" min="250" max="450" step="1" value="278"><output id="tf_o"></output></div>
+</div>
+<div class="cards"><div class="mini"><b>V𝒻 calculado</b><span id="vf"></span></div><div class="mini"><b>Constante V/T</b><span id="k"></span></div><div class="mini"><b>Relación</b><span>Directa</span></div></div>
+<div class="calc"><b>Ejemplo:</b> si Vᵢ = 1,5 L, Tᵢ = 285 K y T𝒻 = 278 K, entonces V𝒻 ≈ 1,46 L.</div>
+<div class="question"><b>Pregunta para la clase:</b> ¿por qué el volumen baja cuando baja la temperatura?</div>
+</div><div class="simbox"><div class="pistonWrap" id="anim"></div><canvas id="chart" width="480" height="320"></canvas></div></div></section>
+</main><script>
+function $(id){return document.getElementById(id)}
+function fmt(x,n=2){return Number(x).toLocaleString('es-CL',{maximumFractionDigits:n,minimumFractionDigits:n})}
+function makeAnim(el, volumeRatio, heatRatio, pressureRatio, fixed=false){
+  const gasH=Math.max(55, Math.min(205, 55+volumeRatio*150));
+  el.innerHTML=`<div class="heat" style="opacity:${0.1+heatRatio*.8};transform:scale(${.8+heatRatio*.7})">🔥</div><div class="cylinder"><div class="gas" style="height:${gasH}px"></div><div class="piston" style="bottom:${fixed?205:gasH}px"></div>${particles(gasH, pressureRatio)}</div>`;
+}
+function particles(gasH, pressureRatio){let s=''; const n=Math.round(8+pressureRatio*12); for(let i=0;i<n;i++){let left=12+Math.random()*116;let bottom=16+Math.random()*Math.max(35,gasH-24);let d=(Math.random()*0.8).toFixed(2);s+=`<span class="particle" style="left:${left}px;bottom:${bottom}px;animation-delay:${d}s"></span>`} return s}
+function axes(ctx,w,h,xlab,ylab){
+  ctx.clearRect(0,0,w,h);ctx.lineWidth=2;ctx.strokeStyle='#17324d';ctx.beginPath();ctx.moveTo(54,260);ctx.lineTo(440,260);ctx.moveTo(54,260);ctx.lineTo(54,28);ctx.stroke();
+  ctx.fillStyle='#17324d';ctx.font='14px system-ui';ctx.fillText(xlab,205,302);ctx.save();ctx.translate(18,180);ctx.rotate(-Math.PI/2);ctx.fillText(ylab,0,0);ctx.restore();
+  ctx.strokeStyle='#d9e8f7';ctx.lineWidth=1;for(let i=1;i<6;i++){let y=260-i*38;ctx.beginPath();ctx.moveTo(54,y);ctx.lineTo(440,y);ctx.stroke()}
+}
+function drawLine(id, points, xlab, ylab){
+  const c=$(id), ctx=c.getContext('2d'), w=c.width,h=c.height; axes(ctx,w,h,xlab,ylab);
+  const xs=points.map(p=>p[0]), ys=points.map(p=>p[1]); const xmin=Math.min(...xs), xmax=Math.max(...xs), ymin=0, ymax=Math.max(...ys)*1.12;
+  function X(x){return 54+(x-xmin)/(xmax-xmin)*386} function Y(y){return 260-(y-ymin)/(ymax-ymin)*232}
+  ctx.strokeStyle='#2c7be5';ctx.lineWidth=4;ctx.beginPath();points.forEach((p,i)=>{i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1]))});ctx.stroke();
+  ctx.fillStyle='#e67e22';points.forEach(p=>{ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),5,0,Math.PI*2);ctx.fill()});
+}
+
+function update(){
+ let ti=+$('ti').value, vi=+$('vi').value, tf=+$('tf').value, vf=vi*tf/ti, k=vi/ti;
+ $('ti_o').textContent=fmt(ti,0)+' K'; $('vi_o').textContent=fmt(vi,1)+' L'; $('tf_o').textContent=fmt(tf,0)+' K';
+ $('vf').textContent=fmt(vf,2)+' L'; $('k').textContent=fmt(k,4);
+ makeAnim($('anim'), vf/8, (tf-250)/200, .35);
+ let pts=[]; for(let t=250;t<=450;t+=20) pts.push([t,vi*t/ti]); drawLine('chart',pts,'Temperatura (K)','Volumen (L)');
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',update)); update();
+</script></body></html>
